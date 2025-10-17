@@ -19,7 +19,7 @@ A Flask application that exposes Tractive tracker status information through HTT
 3. Submit your Tractive username and password.
 4. Once saved, request the JSON API at `/status`.
 
-Credentials entered through the form are stored only in server memory and are associated with your browser session. Use `/logout` or closing the browser session to clear them.
+Credentials entered through the form are stored only in server memory and are associated with your browser session. Use `/logout` or close the browser session to clear them.
 
 ### Environment Variables (automation / headless)
 
