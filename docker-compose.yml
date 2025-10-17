@@ -1,0 +1,12 @@
+version: "3.9"
+
+services:
+  web:
+    build: .
+    command: hypercorn main:app --bind 0.0.0.0:8000 --workers 1
+    environment:
+      TRACTIVE_USERNAME: ${TRACTIVE_USERNAME}
+      TRACTIVE_PASSWORD: ${TRACTIVE_PASSWORD}
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
