@@ -1,29 +1,67 @@
 import os
 from typing import Any, Dict, Optional
+from uuid import uuid4
 
-from flask import Flask, jsonify, abort
+from flask import (
+    Flask,
+    jsonify,
+    abort,
+    render_template,
+    request,
+    redirect,
+    url_for,
+    session,
+)
 from aiotractive import Tractive
 
+
+class CredentialsNotConfiguredError(RuntimeError):
+    """Raised when tracker credentials are not available."""
+
+
 app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-change-me")
+
+_CREDENTIAL_STORE: Dict[str, Dict[str, str]] = {}
+
+
+def _store_credentials(username: str, password: str) -> None:
+    _clear_credentials()
+    credential_id = str(uuid4())
+    _CREDENTIAL_STORE[credential_id] = {"username": username, "password": password}
+    session["credential_id"] = credential_id
+
+
+def _clear_credentials() -> None:
+    credential_id = session.pop("credential_id", None)
+    if credential_id:
+        _CREDENTIAL_STORE.pop(credential_id, None)
 
 
 def _get_credentials() -> Dict[str, str]:
     """
-    Retrieve Tractive credentials from environment variables.
+    Retrieve Tractive credentials from the user session or environment variables.
 
     Raises:
-        RuntimeError: If the username or password is not configured.
+        CredentialsNotConfiguredError: If credentials are unavailable.
     """
+    credential_id = session.get("credential_id")
+    if credential_id:
+        credentials = _CREDENTIAL_STORE.get(credential_id)
+        if credentials:
+            return credentials
+        session.pop("credential_id", None)
+
     username = os.environ.get("TRACTIVE_USERNAME")
     password = os.environ.get("TRACTIVE_PASSWORD")
 
-    if not username or not password:
-        raise RuntimeError(
-            "Tractive credentials are not configured. "
-            "Set TRACTIVE_USERNAME and TRACTIVE_PASSWORD environment variables."
-        )
+    if username and password:
+        return {"username": username, "password": password}
 
-    return {"username": username, "password": password}
+    raise CredentialsNotConfiguredError(
+        "Tractive credentials are not configured. Authenticate via the /login form "
+        "or set the TRACTIVE_USERNAME and TRACTIVE_PASSWORD environment variables."
+    )
 
 
 async def _collect_status() -> Dict[str, Any]:
@@ -66,6 +104,30 @@ async def _collect_status() -> Dict[str, Any]:
         }
 
 
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    error: Optional[str] = None
+    success = request.args.get("success") == "1"
+
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+
+        if not username or not password:
+            error = "Both username and password are required."
+        else:
+            _store_credentials(username, password)
+            return redirect(url_for("login", success="1"))
+
+    return render_template("login.html", error=error, success=success)
+
+
+@app.get("/logout")
+def logout():
+    _clear_credentials()
+    return redirect(url_for("login"))
+
+
 @app.get("/")
 def health_check():
     return jsonify({"status": "ok"})
@@ -75,8 +137,8 @@ def health_check():
 async def tracker_status():
     try:
         data = await _collect_status()
-    except RuntimeError as exc:
-        abort(500, description=str(exc))
+    except CredentialsNotConfiguredError as exc:
+        abort(401, description=str(exc))
     except LookupError as exc:
         abort(404, description=str(exc))
     except Exception as exc:  # noqa: BLE001
