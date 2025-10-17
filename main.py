@@ -21,7 +21,7 @@ class CredentialsNotConfiguredError(RuntimeError):
 
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-change-me")
+app.secret_key = os.environ.get("SECRET_KEY") or "dev-secret-change-me"
 
 _CREDENTIAL_STORE: Dict[str, Dict[str, str]] = {}
 
