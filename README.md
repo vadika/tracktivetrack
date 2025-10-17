@@ -9,6 +9,7 @@ A Flask application that exposes Tractive tracker status information through HTT
 - HTML login form to supply Tractive credentials per browser session.
 - Optional environment-variable configuration for automated deployments.
 - Docker Compose setup for quick local orchestration.
+- In-memory caching so the last known tracker data remains available if a fresh update fails.
 
 ## Authentication Options
 

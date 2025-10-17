@@ -1,5 +1,6 @@
 import asyncio
 import os
+from datetime import datetime, timezone
 from typing import Any, Dict, Optional
 from uuid import uuid4
 
@@ -24,6 +25,7 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("SECRET_KEY") or "dev-secret-change-me"
 
 _CREDENTIAL_STORE: Dict[str, Dict[str, str]] = {}
+_STATUS_CACHE: Dict[str, Any] = {"data": None, "updated_at": None}
 
 
 def _store_credentials(username: str, password: str) -> None:
@@ -63,6 +65,22 @@ def _get_credentials() -> Dict[str, str]:
         "Tractive credentials are not configured. Authenticate via the /login form "
         "or set the TRACTIVE_USERNAME and TRACTIVE_PASSWORD environment variables."
     )
+
+
+def _update_status_cache(data: Dict[str, Any]) -> None:
+    _STATUS_CACHE["data"] = data
+    _STATUS_CACHE["updated_at"] = datetime.now(timezone.utc)
+
+
+def _build_status_payload(data: Dict[str, Any], stale: bool) -> Dict[str, Any]:
+    updated_at = _STATUS_CACHE.get("updated_at")
+    metadata = {
+        "last_updated": updated_at.isoformat() if updated_at else None,
+        "stale": stale,
+    }
+    payload = dict(data)
+    payload["metadata"] = metadata
+    return payload
 
 
 async def _collect_status() -> Dict[str, Any]:
@@ -137,15 +155,21 @@ def health_check():
 @app.get("/status")
 def tracker_status():
     try:
-        data = asyncio.run(_collect_status())
+        fresh_data = asyncio.run(_collect_status())
     except CredentialsNotConfiguredError as exc:
         abort(401, description=str(exc))
     except LookupError as exc:
         abort(404, description=str(exc))
     except Exception as exc:  # noqa: BLE001
+        cached_data = _STATUS_CACHE.get("data")
+        if cached_data is not None:
+            payload = _build_status_payload(cached_data, stale=True)
+            return jsonify(payload)
         abort(502, description=f"Failed to retrieve tracker information: {exc}")
 
-    return jsonify(data)
+    _update_status_cache(fresh_data)
+    payload = _build_status_payload(fresh_data, stale=False)
+    return jsonify(payload)
 
 
 if __name__ == "__main__":
