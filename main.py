@@ -1,3 +1,4 @@
+import asyncio
 import os
 from typing import Any, Dict, Optional
 from uuid import uuid4
@@ -134,9 +135,9 @@ def health_check():
 
 
 @app.get("/status")
-async def tracker_status():
+def tracker_status():
     try:
-        data = await _collect_status()
+        data = asyncio.run(_collect_status())
     except CredentialsNotConfiguredError as exc:
         abort(401, description=str(exc))
     except LookupError as exc:
