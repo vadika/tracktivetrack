@@ -1,0 +1,284 @@
+{
+    "channel_id": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "persistant": false,
+    "keep_alive_ttl": 600,
+    "message": "handshake"
+}{
+    "tracker_id": "ULFRQHUT",
+    "tracker_state": "OPERATIONAL",
+    "tracker_state_reason": "POWER_SAVING",
+    "position": {
+        "time": 1760983424,
+        "time_rcvd": 1760983435,
+        "latlong": [
+            61.49887,
+            23.629866
+        ],
+        "sensor_used": "KNOWN_WIFI",
+        "accuracy": 30,
+        "altitude": 110,
+        "power_saving_zone_id": "68ef535f08e6604ea64e9df9"
+    },
+    "hardware": {
+        "time": 1760975203,
+        "battery_level": 41,
+        "temperature_state": null,
+        "power_saving_zone_id": "68ef535f08e6604ea64e9df9"
+    },
+    "led_control": {
+        "active": false,
+        "timeout": 300,
+        "remaining": 0,
+        "pending": false,
+        "reconnecting": false
+    },
+    "buzzer_control": {
+        "active": false,
+        "timeout": 300,
+        "remaining": 0,
+        "pending": false,
+        "reconnecting": false
+    },
+    "live_tracking": {
+        "active": false,
+        "timeout": 300,
+        "remaining": 0,
+        "pending": false,
+        "reconnecting": false
+    },
+    "charging_state": "NOT_CHARGING",
+    "battery_state": "REGULAR",
+    "power_saving_zone_id": "68ef535f08e6604ea64e9df9",
+    "prioritized_zone": {
+        "_id": "68ef535f08e6604ea64e9df9",
+        "type": "POWER_SAVING",
+        "last_seen_at": 1760983424,
+        "entered_at": 1760974303
+    },
+    "message": "tracker_status"
+}{
+    "tracker_id": "RLFDOUTN",
+    "tracker_state": "OPERATIONAL",
+    "tracker_state_reason": "POWER_SAVING",
+    "position": {
+        "time": 1760983571,
+        "time_rcvd": 1760983581,
+        "latlong": [
+            61.49887,
+            23.629791
+        ],
+        "sensor_used": "KNOWN_WIFI",
+        "accuracy": 30,
+        "altitude": 110,
+        "power_saving_zone_id": "68ef538b137038b1932385ef"
+    },
+    "hardware": {
+        "time": 1760979440,
+        "battery_level": 40,
+        "temperature_state": null,
+        "power_saving_zone_id": "68ef538b137038b1932385ef"
+    },
+    "led_control": {
+        "active": false,
+        "timeout": 300,
+        "remaining": 0,
+        "pending": false,
+        "reconnecting": false
+    },
+    "buzzer_control": {
+        "active": false,
+        "timeout": 300,
+        "remaining": 0,
+        "pending": false,
+        "reconnecting": false
+    },
+    "live_tracking": {
+        "active": false,
+        "timeout": 300,
+        "remaining": 0,
+        "pending": false,
+        "reconnecting": false
+    },
+    "charging_state": "NOT_CHARGING",
+    "battery_state": "REGULAR",
+    "power_saving_zone_id": "68ef538b137038b1932385ef",
+    "prioritized_zone": {
+        "_id": "68ef538b137038b1932385ef",
+        "type": "POWER_SAVING",
+        "last_seen_at": 1760983571,
+        "entered_at": 1760978732
+    },
+    "message": "tracker_status"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984298,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984303,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984308,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984313,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984318,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984323,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984328,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984333,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984338,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984343,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984348,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984353,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984358,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984363,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984368,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984373,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984378,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984383,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984388,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984393,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984398,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984403,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984408,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984413,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984418,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984423,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984428,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984433,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984438,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984443,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984448,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984453,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984458,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984463,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984468,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984473,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984478,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984483,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984488,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984493,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984498,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984503,
+    "message": "keep-alive"
+}{
+    "channelId": "channel-68ed2e3474c0dffc8c2d8160-78a6a648-3073-4c19-ab73-ef5664d3c900",
+    "keepAlive": 1760984508,
+    "message": "keep-alive"
+}

@@ -6,19 +6,23 @@ A Flask application that exposes Tractive tracker status information through HTT
 
 - `/status` endpoint returns all trackers' details, hardware information, position reports, and trackable objects.
 - `/summary` endpoint returns simplified tracker information with pet names, coordinates, and status.
+- `/live/<tracker_id>` endpoint to control live tracking state (enable/disable real-time location updates).
 - Health check endpoint at `/` for readiness and monitoring.
 - HTML login form to supply Tractive credentials per browser session.
+- Web interface to control live tracking with on/off buttons.
 - Docker Compose setup for quick local orchestration.
 - In-memory caching so the last known tracker data remains available if a fresh update fails.
+- Automatic rate limiting protection (minimum 30 seconds between API requests).
 
 ## Authentication
 
 1. Start the service (via Docker Compose or locally).
-2. Open [http://localhost:8000/login](http://localhost:8000/login) in your browser.
-3. Submit your Tractive username and password.
-4. Once saved, request the JSON API at `/status` or `/summary`.
+2. Open [http://localhost:8000](http://localhost:8000) in your browser.
+3. Login with your Tractive username and password.
+4. After login, you'll see a dashboard with all your trackers showing pet names, battery status, location, and live tracking status.
+5. Click on any tracker to access live tracking controls and enable/disable real-time updates.
 
-Credentials are stored only in server memory and associated with your browser session. Use `/logout` to clear them.
+Credentials are stored only in server memory and associated with your browser session. Use the logout link or `/logout` endpoint to clear them.
 
 ## Running the Service
 
@@ -51,9 +55,11 @@ The service will be available at `http://localhost:8000`.
 ## API Endpoints
 
 ### `GET /`
-Health check endpoint.
+Dashboard page showing all trackers (for authenticated users) or health check (for API clients).
 
-**Response:**
+**Browser:** Displays tracker dashboard with pet names, battery status, and links to live tracking controls.
+
+**API Response:**
 ```json
 {"status": "ok"}
 ```
@@ -75,7 +81,8 @@ Returns a simplified summary with essential tracker information for all pets.
     "precision_meters": 30,
     "timestamp": 1760767158,
     "battery_percent": 47,
-    "status": "OPERATIONAL"
+    "status": "OPERATIONAL",
+    "live_tracking": null
   },
   {
     "pet_name": "Dysä",
@@ -88,7 +95,8 @@ Returns a simplified summary with essential tracker information for all pets.
     "precision_meters": 30,
     "timestamp": 1760767047,
     "battery_percent": 47,
-    "status": "OPERATIONAL"
+    "status": "OPERATIONAL",
+    "live_tracking": null
   }
 ]
 ```
@@ -102,11 +110,15 @@ Returns a simplified summary with essential tracker information for all pets.
 - `timestamp`: Unix timestamp of the position report
 - `battery_percent`: Battery level (0-100)
 - `status`: Tracker operational status (e.g., "OPERATIONAL")
+- `live_tracking`: Whether live tracking is currently active (boolean or null if not available)
 
 **Error Responses:**
 - `401`: Credentials not configured
 - `404`: No trackers found for account
+- `429`: Rate limit exceeded (returns cached data if available)
 - `502`: Failed to retrieve tracker info (returns cached data if available)
+
+**Note:** The API automatically caches responses and returns cached data if less than 30 seconds have passed since the last request, preventing rate limit issues.
 
 ### `GET /status`
 Returns status for all trackers including device details, hardware info, position reports, and trackable object information.
@@ -136,7 +148,8 @@ Returns status for all trackers including device details, hardware info, positio
       "precision_meters": 30,
       "timestamp": 1760767158,
       "battery_percent": 47,
-      "status": "OPERATIONAL"
+      "status": "OPERATIONAL",
+      "live_tracking": null
     }
   ],
   "metadata": {
@@ -151,7 +164,10 @@ The `summary` field provides quick access to essential tracker information: pet 
 **Error Responses:**
 - `401`: Credentials not configured
 - `404`: No trackers found for account
+- `429`: Rate limit exceeded (returns cached data if available with `stale: true`)
 - `502`: Failed to retrieve tracker info (returns cached data if available with `stale: true`)
+
+**Note:** The API automatically caches responses and returns cached data if less than 30 seconds have passed since the last request, preventing rate limit issues.
 
 ### `GET /login`
 Displays login form in browser.
@@ -192,6 +208,54 @@ curl -X POST http://localhost:8000/login \
 
 ### `GET /logout`
 Clears stored credentials and redirects to login.
+
+### `GET /live/<tracker_id>`
+Displays live tracking control page for the specified tracker.
+
+**Parameters:**
+- `tracker_id`: Hardware ID of the tracker (e.g., `RLFDOUTN`)
+
+### `POST /live/<tracker_id>`
+Enable or disable live tracking for a specific tracker via HTML form or JSON API.
+
+**HTML Form Submission:**
+- Form field: `active` with value `"true"` or `"false"`
+- Returns: Redirect to control page with success message
+
+**JSON API Submission:**
+```bash
+# Enable live tracking
+curl -X POST http://localhost:8000/live/RLFDOUTN \
+  -H "Content-Type: application/json" \
+  -d '{"active": true}'
+
+# Disable live tracking
+curl -X POST http://localhost:8000/live/RLFDOUTN \
+  -H "Content-Type: application/json" \
+  -d '{"active": false}'
+```
+
+**Request Body (JSON):**
+```json
+{
+  "active": true
+}
+```
+
+**Response (JSON):**
+```json
+{
+  "tracker_id": "RLFDOUTN",
+  "live_tracking": true,
+  "message": "Live tracking enabled for tracker RLFDOUTN"
+}
+```
+
+**Error Responses:**
+- `400`: Missing 'active' field
+- `401`: Credentials not configured
+- `404`: Tracker not found
+- `502`: Failed to set live tracking state
 
 ## Requirements
 

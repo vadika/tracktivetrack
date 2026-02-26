@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Live Tracking Control - {{ tracker_id }}</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: rgba(0, 0, 0, 0.5);
+      color: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 1rem;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      body {
+        background: #181818;
+        color: #f1f1f1;
+      }
+
+      .container {
+        background: #232323;
+        border-color: #2e2e2e;
+      }
+
+      .alert.error {
+        background: rgba(239, 68, 68, 0.25);
+        color: #fca5a5;
+      }
+
+      .alert.success {
+        background: rgba(34, 197, 94, 0.25);
+        color: #86efac;
+      }
+
+      code {
+        background: rgba(255, 255, 255, 0.1);
+        color: #e5e7eb;
+      }
+
+      a {
+        color: #60a5fa;
+      }
+
+      .btn-on {
+        background: #16a34a;
+      }
+
+      .btn-on:hover {
+        background: #15803d;
+      }
+
+      .btn-off {
+        background: #dc2626;
+      }
+
+      .btn-off:hover {
+        background: #b91c1c;
+      }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      background: #fff;
+      border: 1px solid #e1e1e1;
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.15);
+    }
+
+    h1 {
+      margin-top: 0;
+      font-size: 1.75rem;
+      color: #111;
+    }
+
+    .tracker-id {
+      font-size: 0.9rem;
+      color: #4b5563;
+      margin-bottom: 1.5rem;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .tracker-id {
+        color: #9ca3af;
+      }
+    }
+
+    .alert {
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.95rem;
+    }
+
+    .alert.error {
+      background: rgba(239, 68, 68, 0.15);
+      color: #b91c1c;
+    }
+
+    .alert.success {
+      background: rgba(34, 197, 94, 0.15);
+      color: #15803d;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 1rem;
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-on {
+      background: #16a34a;
+    }
+
+    .btn-on:hover {
+      background: #15803d;
+      transform: translateY(-1px);
+    }
+
+    .btn-off {
+      background: #dc2626;
+    }
+
+    .btn-off:hover {
+      background: #b91c1c;
+      transform: translateY(-1px);
+    }
+
+    .help {
+      margin-top: 1.5rem;
+      font-size: 0.9rem;
+      line-height: 1.4;
+      color: #1f2937;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .help {
+        color: #d1d5db;
+      }
+    }
+
+    code {
+      background: #e5e7eb;
+      color: #1f2937;
+      padding: 0.15rem 0.35rem;
+      border-radius: 6px;
+      font-family: 'Courier New', Courier, monospace;
+    }
+
+    a {
+      color: #2563eb;
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    {% if error %}
+      <div class="alert error">{{ error }}</div>
+    {% endif %}
+
+    {% if success %}
+      <div class="alert success">
+        Live tracking state updated successfully!
+      </div>
+    {% endif %}
+    
+    <h1>Live Tracking Control</h1>
+    <div class="tracker-id">Tracker: <code>{{ tracker_id }}</code></div>
+
+    <p class="help">
+      Enable or disable live tracking for this tracker. Live tracking provides real-time location updates.
+    </p>
+
+    <div class="buttons">
+      <form method="post" style="flex: 1;">
+        <input type="hidden" name="active" value="true">
+        <button type="submit" class="btn btn-on">Enable Live Tracking</button>
+      </form>
+
+      <form method="post" style="flex: 1;">
+        <input type="hidden" name="active" value="false">
+        <button type="submit" class="btn btn-off">Disable Live Tracking</button>
+      </form>
+    </div>
+
+    <p class="help" style="margin-top: 2rem; font-size: 0.85rem; text-align: center;">
+      <a href="#" onclick="closeWindow(); return false;" style="font-weight: 600;">Close</a>
+    </p>
+  </div>
+  
+  <script>
+    function closeWindow() {
+      // If opened as popup, close it
+      if (window.opener) {
+        window.close();
+      } else {
+        // Otherwise go back to dashboard
+        window.location.href = "{{ url_for('index') }}";
+      }
+    }
+    
+    // Auto-close on success after 2 seconds
+    {% if success %}
+      setTimeout(() => {
+        if (window.opener) {
+          window.opener.postMessage({ type: 'live_tracking_updated' }, '*');
+        }
+        closeWindow();
+      }, 2000);
+    {% endif %}
+  </script>
+</body>
+</html>

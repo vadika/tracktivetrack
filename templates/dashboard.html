@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tracker Dashboard</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f5f5f5;
+      color: #000;
+      padding: 1rem;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      body {
+        background: #181818;
+        color: #f1f1f1;
+      }
+
+      .container {
+        background: #232323;
+        border-color: #2e2e2e;
+      }
+
+      .tracker-card {
+        background: #2a2a2a;
+        border-color: #3a3a3a;
+      }
+
+      .tracker-card:hover {
+        background: #303030;
+        border-color: #4a4a4a;
+      }
+
+      .alert.error {
+        background: rgba(239, 68, 68, 0.25);
+        color: #fca5a5;
+      }
+
+      .battery {
+        color: #d1d5db;
+      }
+
+      .battery.low {
+        color: #fca5a5;
+      }
+
+      .battery.high {
+        color: #86efac;
+      }
+
+      code {
+        background: rgba(255, 255, 255, 0.1);
+        color: #e5e7eb;
+      }
+
+      a {
+        color: #60a5fa;
+      }
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 12px;
+      padding: 2rem;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      header {
+        border-bottom-color: #3a3a3a;
+      }
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      color: #000;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      h1 {
+        color: #f1f1f1;
+      }
+    }
+
+    .logout-link {
+      color: #2563eb;
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+
+    .logout-link:hover {
+      text-decoration: underline;
+    }
+
+    .alert {
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.5rem;
+      font-size: 0.95rem;
+    }
+
+    .alert.error {
+      background: rgba(239, 68, 68, 0.15);
+      color: #b91c1c;
+    }
+
+    .tracker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .tracker-card {
+      background: #fff;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 1.5rem;
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.2s ease;
+      display: block;
+    }
+
+    .tracker-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      border-color: #2563eb;
+    }
+
+    .pet-name {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin: 0 0 0.5rem 0;
+      color: #000;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .pet-name {
+        color: #f1f1f1;
+      }
+    }
+
+    .tracker-id {
+      font-size: 0.85rem;
+      color: #374151;
+      margin-bottom: 1rem;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .tracker-id {
+        color: #9ca3af;
+      }
+    }
+
+    .info-grid {
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+    }
+
+    .info-label {
+      color: #374151;
+      font-weight: 500;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .info-label {
+        color: #9ca3af;
+      }
+    }
+
+    .info-value {
+      font-weight: 600;
+      color: #000;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .info-value {
+        color: #f1f1f1;
+      }
+    }
+
+    .battery {
+      font-weight: 600;
+    }
+
+    .battery.low {
+      color: #dc2626;
+    }
+
+    .battery.medium {
+      color: #f59e0b;
+    }
+
+    .battery.high {
+      color: #16a34a;
+    }
+
+    .status {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .status.operational {
+      background: rgba(34, 197, 94, 0.2);
+      color: #047857;
+      font-weight: 700;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .status.operational {
+        background: rgba(34, 197, 94, 0.25);
+        color: #86efac;
+      }
+    }
+
+    .live-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .live-status.active {
+      background: rgba(34, 197, 94, 0.2);
+      color: #047857;
+      font-weight: 700;
+    }
+
+    .live-status.inactive {
+      background: rgba(107, 114, 128, 0.2);
+      color: #1f2937;
+      font-weight: 700;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .live-status.active {
+        background: rgba(34, 197, 94, 0.25);
+        color: #86efac;
+      }
+
+      .live-status.inactive {
+        background: rgba(107, 114, 128, 0.25);
+        color: #9ca3af;
+      }
+    }
+
+    .live-indicator {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .live-indicator.active {
+      background: #16a34a;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .live-indicator.inactive {
+      background: #6b7280;
+    }
+
+    @keyframes pulse {
+      0%, 100% {
+        opacity: 1;
+      }
+      50% {
+        opacity: 0.5;
+      }
+    }
+
+    code {
+      background: #e5e7eb;
+      color: #1f2937;
+      padding: 0.15rem 0.35rem;
+      border-radius: 4px;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.85rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: #374151;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .empty-state {
+        color: #9ca3af;
+      }
+    }
+
+    .cta-button {
+      display: inline-block;
+      margin-top: 1rem;
+      padding: 0.75rem 1.5rem;
+      background: #2563eb;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+    }
+
+    .cta-button:hover {
+      background: #1d4ed8;
+    }
+    
+    .live-tracking-btn {
+      width: 100%;
+      padding: 0.75rem 1rem;
+      margin-top: 1rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+    
+    .live-tracking-btn.active {
+      background: #16a34a;
+      color: #fff;
+    }
+    
+    .live-tracking-btn.active:hover {
+      background: #15803d;
+    }
+    
+    .live-tracking-btn.inactive {
+      background: #6b7280;
+      color: #fff;
+    }
+    
+    .live-tracking-btn.inactive:hover {
+      background: #4b5563;
+    }
+    
+    .live-tracking-btn.pending {
+      background: #f59e0b;
+      color: #fff;
+      cursor: wait;
+    }
+    
+    @media (prefers-color-scheme: dark) {
+      .live-tracking-btn.active {
+        background: #16a34a;
+      }
+      
+      .live-tracking-btn.inactive {
+        background: #6b7280;
+      }
+      
+      .live-tracking-btn.pending {
+        background: #f59e0b;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🐾 Tracker Dashboard</h1>
+      <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+    </header>
+    
+    <div id="refresh-status" style="display: none; padding: 0.5rem; margin-bottom: 1rem; background: rgba(37, 99, 235, 0.1); border-radius: 6px; text-align: center; font-size: 0.85rem; color: #2563eb;">
+      Auto-refresh: <span id="countdown">10</span>s
+    </div>
+
+    {% if error %}
+      <div class="alert error">{{ error }}</div>
+    {% endif %}
+
+    {% if trackers %}
+      <div class="tracker-grid">
+        {% for tracker in trackers %}
+          <div class="tracker-card" data-tracker-id="{{ tracker.tracker_id }}">
+            <h2 class="pet-name">{{ tracker.pet_name }}</h2>
+            <div class="tracker-id">
+              Tracker: <code>{{ tracker.tracker_id }}</code>
+            </div>
+            
+            <div class="info-grid">
+              <div class="info-row">
+                <span class="info-label">Model</span>
+                <span class="info-value">{{ tracker.model or 'Unknown' }}</span>
+              </div>
+              
+              <div class="info-row">
+                <span class="info-label">Battery</span>
+                <span class="battery {% if tracker.battery_percent < 20 %}low{% elif tracker.battery_percent < 50 %}medium{% else %}high{% endif %}">
+                  {{ tracker.battery_percent }}%
+                </span>
+              </div>
+              
+              <div class="info-row">
+                <span class="info-label">Status</span>
+                <span class="status operational">{{ tracker.status or 'Unknown' }}</span>
+              </div>
+              
+              <div class="info-row">
+                <span class="info-label">Location</span>
+                <span class="info-value">
+                  {{ "%.5f"|format(tracker.coordinates.latitude) }}, {{ "%.5f"|format(tracker.coordinates.longitude) }}
+                </span>
+              </div>
+              
+              {% if tracker.precision_meters %}
+              <div class="info-row">
+                <span class="info-label">Precision</span>
+                <span class="info-value">±{{ tracker.precision_meters }}m</span>
+              </div>
+              {% endif %}
+            </div>
+            
+            {% if tracker.live_tracking is not none %}
+            <button class="live-tracking-btn {% if tracker.live_tracking.active %}active{% elif tracker.live_tracking.pending %}pending{% else %}inactive{% endif %}"
+                    data-tracker-id="{{ tracker.tracker_id }}"
+                    data-active="{{ 'true' if tracker.live_tracking.active else 'false' }}"
+                    data-pending="{{ 'true' if tracker.live_tracking.pending else 'false' }}">
+              <span class="live-indicator {% if tracker.live_tracking.active %}active{% else %}inactive{% endif %}"></span>
+              {% if tracker.live_tracking.active %}
+                Disable Live Tracking
+              {% elif tracker.live_tracking.pending %}
+                Live Tracking Pending...
+              {% else %}
+                Enable Live Tracking
+              {% endif %}
+            </button>
+            {% endif %}
+            
+            <div style="padding-top: 0.5rem; border-top: 1px solid #e5e7eb; margin-top: 0.5rem; display: flex; flex-direction: column; gap: 0.5rem;">
+              <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; user-select: none;">
+                <input type="checkbox" 
+                       class="caltopo-toggle" 
+                       data-tracker-id="{{ tracker.tracker_id }}"
+                       {% if tracker.caltopo_enabled %}checked{% endif %}>
+                <span class="info-label" style="margin: 0;">Send to SARTopo</span>
+              </label>
+              
+              <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; user-select: none;">
+                <input type="checkbox" 
+                       class="kartahimmeli-toggle" 
+                       data-tracker-id="{{ tracker.tracker_id }}"
+                       {% if tracker.kartahimmeli_enabled %}checked{% endif %}>
+                <span class="info-label" style="margin: 0;">Send to Kartahimmeli</span>
+              </label>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <p>No trackers found. Make sure your Tractive account has active trackers.</p>
+        <a href="{{ url_for('login') }}" class="cta-button">Update Credentials</a>
+      </div>
+    {% endif %}
+  </div>
+  
+  <script>
+    // Auto-refresh dashboard every 10 seconds
+    const REFRESH_INTERVAL = 10000; // 10 seconds
+    let countdownTimer;
+    let refreshTimer;
+    
+    function updateTrackerCard(tracker) {
+      const card = document.querySelector(`[data-tracker-id="${tracker.tracker_id}"]`);
+      if (!card) return;
+      
+      // Update battery
+      const batteryEl = card.querySelector('.battery');
+      if (batteryEl && tracker.battery_percent !== undefined) {
+        batteryEl.textContent = tracker.battery_percent + '%';
+        batteryEl.className = 'battery';
+        if (tracker.battery_percent < 20) batteryEl.classList.add('low');
+        else if (tracker.battery_percent < 50) batteryEl.classList.add('medium');
+        else batteryEl.classList.add('high');
+      }
+      
+      // Update live tracking button
+      if (tracker.live_tracking) {
+        const liveBtn = card.querySelector('.live-tracking-btn');
+        if (liveBtn) {
+          const isActive = tracker.live_tracking.active;
+          const isPending = tracker.live_tracking.pending;
+          
+          liveBtn.className = 'live-tracking-btn';
+          liveBtn.classList.add(isActive ? 'active' : (isPending ? 'pending' : 'inactive'));
+          liveBtn.dataset.active = isActive.toString();
+          liveBtn.dataset.pending = isPending.toString();
+          
+          const indicator = isActive ? 'active' : 'inactive';
+          const text = isActive ? 'Disable Live Tracking' : (isPending ? 'Live Tracking Pending...' : 'Enable Live Tracking');
+          liveBtn.innerHTML = `<span class="live-indicator ${indicator}"></span>${text}`;
+          liveBtn.style.cursor = isPending ? 'wait' : 'pointer';
+        }
+      }
+      
+      // Update coordinates
+      const infoRows = card.querySelectorAll('.info-row');
+      infoRows.forEach(row => {
+        const label = row.querySelector('.info-label');
+        if (label && label.textContent === 'Location') {
+          const locationEl = row.querySelector('.info-value');
+          if (locationEl && tracker.coordinates) {
+            locationEl.textContent = `${tracker.coordinates.latitude.toFixed(5)}, ${tracker.coordinates.longitude.toFixed(5)}`;
+          }
+        }
+      });
+    }
+    
+    async function refreshData() {
+      try {
+        const response = await fetch('/summary');
+        if (response.ok) {
+          const trackers = await response.json();
+          
+          // If we got data but page is showing "no trackers", reload the page
+          if (trackers.length > 0 && !document.querySelector('.tracker-card')) {
+            window.location.reload();
+            return;
+          }
+          
+          trackers.forEach(updateTrackerCard);
+        } else if (response.status === 503) {
+          // Data not yet available, keep waiting
+          console.log('Waiting for tracker data...');
+        }
+      } catch (error) {
+        console.error('Failed to refresh data:', error);
+      }
+    }
+    
+    function startCountdown() {
+      let seconds = REFRESH_INTERVAL / 1000;
+      const countdownEl = document.getElementById('countdown');
+      const statusEl = document.getElementById('refresh-status');
+      
+      if (statusEl) statusEl.style.display = 'block';
+      
+      countdownTimer = setInterval(() => {
+        seconds--;
+        if (countdownEl) countdownEl.textContent = seconds;
+        if (seconds <= 0) {
+          seconds = REFRESH_INTERVAL / 1000;
+        }
+      }, 1000);
+    }
+    
+    function startAutoRefresh() {
+      // Always enable auto-refresh, even if no trackers yet
+      refreshTimer = setInterval(refreshData, REFRESH_INTERVAL);
+      startCountdown();
+    }
+    
+    // Handle live tracking button clicks
+    document.addEventListener('click', async (e) => {
+      if (e.target.classList.contains('live-tracking-btn') || e.target.closest('.live-tracking-btn')) {
+        const btn = e.target.classList.contains('live-tracking-btn') ? e.target : e.target.closest('.live-tracking-btn');
+        const trackerId = btn.dataset.trackerId;
+        const isActive = btn.dataset.active === 'true';
+        const isPending = btn.dataset.pending === 'true';
+        
+        if (isPending) return; // Don't allow clicking while pending
+        
+        const newState = !isActive;
+        
+        // Update button to pending state
+        btn.classList.remove('active', 'inactive');
+        btn.classList.add('pending');
+        btn.dataset.pending = 'true';
+        btn.innerHTML = '<span class="live-indicator inactive"></span>Live Tracking Pending...';
+        btn.style.cursor = 'wait';
+        
+        try {
+          const response = await fetch(`/live/${trackerId}`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/x-www-form-urlencoded',
+            },
+            body: `active=${newState}`
+          });
+          
+          if (response.ok) {
+            console.log(`Live tracking ${newState ? 'enabled' : 'disabled'} for ${trackerId}`);
+            // The auto-refresh will update the button state from events
+          } else {
+            console.error('Failed to toggle live tracking:', response.status);
+            // Revert button state on error
+            btn.classList.remove('pending');
+            btn.classList.add(isActive ? 'active' : 'inactive');
+            btn.dataset.pending = 'false';
+            btn.dataset.active = isActive.toString();
+            const indicator = isActive ? 'active' : 'inactive';
+            const text = isActive ? 'Disable Live Tracking' : 'Enable Live Tracking';
+            btn.innerHTML = `<span class="live-indicator ${indicator}"></span>${text}`;
+            btn.style.cursor = 'pointer';
+          }
+        } catch (error) {
+          console.error('Failed to toggle live tracking:', error);
+          // Revert button state on error
+          btn.classList.remove('pending');
+          btn.classList.add(isActive ? 'active' : 'inactive');
+          btn.dataset.pending = 'false';
+          btn.dataset.active = isActive.toString();
+          const indicator = isActive ? 'active' : 'inactive';
+          const text = isActive ? 'Disable Live Tracking' : 'Enable Live Tracking';
+          btn.innerHTML = `<span class="live-indicator ${indicator}"></span>${text}`;
+          btn.style.cursor = 'pointer';
+        }
+      }
+    });
+    
+    // Handle CalTopo and Kartahimmeli checkbox toggles
+    document.addEventListener('click', async (e) => {
+      if (e.target.classList.contains('caltopo-toggle')) {
+        const checkbox = e.target;
+        const trackerId = checkbox.dataset.trackerId;
+        const enabled = checkbox.checked;
+        
+        try {
+          const response = await fetch(`/caltopo/${trackerId}/toggle`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ enabled })
+          });
+          
+          if (response.ok) {
+            const result = await response.json();
+            console.log(`SARTopo ${enabled ? 'enabled' : 'disabled'} for ${trackerId}`);
+          } else {
+            console.error('Failed to toggle SARTopo:', response.status);
+            // Revert checkbox on error
+            checkbox.checked = !enabled;
+          }
+        } catch (error) {
+          console.error('Failed to toggle SARTopo:', error);
+          // Revert checkbox on error
+          checkbox.checked = !enabled;
+        }
+      }
+      
+      if (e.target.classList.contains('kartahimmeli-toggle')) {
+        const checkbox = e.target;
+        const trackerId = checkbox.dataset.trackerId;
+        const enabled = checkbox.checked;
+        
+        try {
+          const response = await fetch(`/kartahimmeli/${trackerId}/toggle`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ enabled })
+          });
+          
+          if (response.ok) {
+            const result = await response.json();
+            console.log(`Kartahimmeli ${enabled ? 'enabled' : 'disabled'} for ${trackerId}`);
+          } else {
+            console.error('Failed to toggle Kartahimmeli:', response.status);
+            // Revert checkbox on error
+            checkbox.checked = !enabled;
+          }
+        } catch (error) {
+          console.error('Failed to toggle Kartahimmeli:', error);
+          // Revert checkbox on error
+          checkbox.checked = !enabled;
+        }
+      }
+    });
+    
+    // Start auto-refresh when page loads
+    startAutoRefresh();
+    
+    // Clean up timers when page unloads
+    window.addEventListener('beforeunload', () => {
+      if (countdownTimer) clearInterval(countdownTimer);
+      if (refreshTimer) clearInterval(refreshTimer);
+    });
+  </script>
+</body>
+</html>

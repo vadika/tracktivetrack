@@ -1,3 +1,4 @@
 Flask[async]>=3.0,<4.0
-aiotractive>=0.4.0
+aiotractive @ git+https://github.com/vadika/aiotractive.git
 hypercorn>=0.15.0,<0.19.0
+python-dotenv>=1.0.0

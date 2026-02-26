@@ -175,11 +175,13 @@
 
     {% if success %}
       <div class="alert success">
-        Credentials saved. You can now request the <code>/status</code> endpoint.
-        <a href="{{ url_for('tracker_status') }}" target="_blank" rel="noopener noreferrer">
-          View status
-        </a>
+        Credentials saved successfully! Redirecting to dashboard...
       </div>
+      <script>
+        setTimeout(function() {
+          window.location.href = "{{ url_for('index') }}";
+        }, 1000);
+      </script>
     {% endif %}
 
     <form method="post" novalidate>
